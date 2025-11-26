@@ -1,0 +1,15 @@
+spring:
+  config:
+    activate:
+      on-profile: prod
+build:
+  version: 3.0
+
+accounts:
+  message: Welcome to Cards Microservice related to QA APIS
+  contactDetails:
+    name: Ashok - Engineering Lead
+    email: ashok@eazybank.com
+  onCallSupport:
+    - +91-555-456-7880
+    - +91-555-456-7881

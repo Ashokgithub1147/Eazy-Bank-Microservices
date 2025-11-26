@@ -1,0 +1,58 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ .Chart.Name }}
+  labels:
+    app: {{ .Chart.Name }}
+spec:
+  replicas: {{ .Values.replicaCount }}
+  selector:
+    matchLabels:
+      app: {{ .Chart.Name }}
+  template:
+    metadata:
+      labels:
+        app: {{ .Chart.Name }}
+    spec:
+      containers:
+      - name: {{ .Chart.Name }}
+        image: {{ .Values.image.repository }}:{{ .Values.image.tag }}
+        imagePullPolicy: {{ .Values.image.pullPolicy }}
+        args:
+        - {{ .Values.command }}
+        env:
+        - name: KC_BOOTSTRAP_ADMIN_USERNAME
+          value: {{ .Values.admin.username | quote }}
+        - name: KC_BOOTSTRAP_ADMIN_PASSWORD
+          value: {{ .Values.admin.password | quote }}
+        - name: KC_HOSTNAME
+          value: "{{ .Values.externalIp }}"
+        - name: KC_HOSTNAME_PORT
+          value: "{{ .Values.service.port }}"
+        - name: KC_HOSTNAME_STRICT
+          value: "false"
+        - name: KC_HOSTNAME_STRICT_HTTPS
+          value: "false"
+
+        - name: KC_HTTP_ENABLED
+          value: "true"
+        - name: KC_HTTP_PORT
+          value: "{{ .Values.service.targetPort }}"
+
+        - name: KC_PROXY
+          value: "none"
+        ports:
+        - name: http
+          containerPort: {{ .Values.service.targetPort }}
+          protocol: TCP
+        resources:
+          {{ toYaml .Values.resources | nindent 10 }}
+#        volumeMounts:
+#          - name: keycloak-data
+#            mountPath: /opt/keycloak/data
+#      volumes:
+#        - name: keycloak-data
+#          persistentVolumeClaim:
+#            claimName: keycloak-pvc
+
+

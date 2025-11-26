@@ -1,0 +1,120 @@
+server:
+  port: 8080
+spring:
+  application:
+    name: "accounts"
+  profiles:
+    active: "prod"
+  config:
+    import: "optional:configserver:http://localhost:8071"
+  cloud:
+    bus:
+      enabled: true
+    function:
+      definition: updateCommunication;
+    stream:
+      defaultBinder: kafka
+      kafka:
+        binder:
+          brokers:
+            - localhost:9092
+      bindings:
+        updateCommunication-in-0:
+          destination: communication-sent
+          group: ${spring.application.name}
+        sendCommunication-out-0:
+          destination: send-communication
+    kubernetes:
+      discovery:
+        all-namespaces: true
+    openfeign:
+      circuitbreaker:
+        enabled: true
+
+  datasource:
+    url: jdbc:mysql://localhost:3306/accountsdb
+    driverClassName: com.mysql.cj.jdbc.Driver
+    username: root
+    password: root
+  jpa:
+    show-sql: true
+  sql:
+    init:
+      mode: always
+#  rabbitmq:
+#    host: localhost
+#    port: 5672
+#    username: guest
+#    password: guest
+#    connection-timeout: 10s
+#springboot actuator endpoints configuration
+management:
+  endpoints:
+    env:
+      show-values: always
+    web:
+      exposure:
+        include: "*"
+    metrics:
+      enable:
+        all: true
+  info:
+    env:
+      enabled: true
+  health:
+    readiness-state:
+      enabled: true
+    liveness-state:
+      enabled: true
+  endpoint:
+    shutdown:
+      enabled: true
+    health:
+      probes:
+        enabled: true
+  metrics:
+    tags:
+      application: "${spring.application.name}"
+
+info:
+  app:
+    name: "Accounts Microservice"
+    description: "Eazy Bank Accounts MicroService.."
+    version: "1.0.1"
+
+logging:
+  level:
+    com:
+      eazybank:
+        accounts: DEBUG
+  pattern:
+    level: "%5p [${spring.application.name},%X{trace_id},%X{span_id}]"
+
+#circuit breaker configuration
+resilience4j.circuitbreaker:
+    configs:
+      default:
+        slidingWindowSize: 10
+        permittedNumberOfCallsInHalfOpenState: 2
+        failureRateThreshold: 50
+        waitDurationInOpenState: 10s
+
+#retry configuration
+resilience4j.retry:
+    configs:
+      default:
+        maxAttempts: 3
+        waitDuration: 500
+        enableExponentialBackoff: true
+        exponentialBackoffMultiplier: 2
+        ignoreExceptions:
+          - java.lang.NullPointerException
+        retryExceptions:
+          - java.util.concurrent.TimeoutException
+
+resilience4j.rateLimiter:
+    configs:
+      default:
+        limitForPeriod: 1
+        timeoutDuration: 1s
+        limitRefreshPeriod: 5s

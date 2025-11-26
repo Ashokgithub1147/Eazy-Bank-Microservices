@@ -1,0 +1,35 @@
+replicaCount: 1
+
+image:
+  repository: quay.io/keycloak/keycloak
+  tag: "26.4.0"
+  pullPolicy: IfNotPresent
+
+service:
+  type: LoadBalancer
+  port: 7080
+  targetPort: 8080
+
+
+admin:
+  username: admin
+  password: admin
+
+# Keycloak command arguments
+# Use "start-dev" for development mode
+command: "start-dev"
+externalIp: "34.61.119.208"
+#resources:
+#  limits:
+#    cpu: 1000m
+#    memory: 1Gi
+#  requests:
+#    cpu: 500m
+#    memory: 512Mi
+resources:
+  limits:
+    cpu: 500m
+    memory: 1Gi
+  requests:
+    cpu: 250m
+    memory: 512Mi

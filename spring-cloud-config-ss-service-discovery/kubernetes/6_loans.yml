@@ -1,0 +1,147 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: loans-deployment
+  labels:
+    app: loans
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: loans
+  template:
+    metadata:
+      labels:
+        app: loans
+    spec:
+      containers:
+        - name: loans
+          image: ashok1147/loans:1.0.2
+          ports:
+            - containerPort: 8090
+          env:
+            - name: SPRING_APPLICATION_NAME
+              valueFrom:
+                configMapKeyRef:
+                  name: eazybank-configmap
+                  key: LOANS_APPLICATION_NAME
+            - name: SPRING_PROFILES_ACTIVE
+              valueFrom:
+                configMapKeyRef:
+                  name: eazybank-configmap
+                  key: SPRING_PROFILES_ACTIVE
+            - name: SPRING_CONFIG_IMPORT
+              valueFrom:
+                configMapKeyRef:
+                  name: eazybank-configmap
+                  key: SPRING_CONFIG_IMPORT
+            - name: EUREKA_CLIENT_SERVICEURL_DEFAULTZONE
+              valueFrom:
+                configMapKeyRef:
+                  name: eazybank-configmap
+                  key: EUREKA_CLIENT_SERVICEURL_DEFAULTZONE
+            - name: SPRING_DATASOURCE_URL
+              value: jdbc:mysql://mysql-loans:3306/loansdb
+            - name: SPRING_DATASOURCE_USERNAME
+              valueFrom:
+                secretKeyRef:
+                  name: mysql-loans-secret
+                  key: username
+            - name: SPRING_DATASOURCE_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: mysql-loans-secret
+                  key: password
+            - name: SPRING_DATASOURCE_DRIVER_CLASS_NAME
+              value: com.mysql.cj.jdbc.Driver
+            - name: SPRING_JPA_SHOW_SQL
+              value: "true"
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: loans
+  labels:
+    app: loans
+spec:
+  selector:
+    app: loans
+  type: ClusterIP
+  ports:
+    - protocol: TCP
+      port: 8090
+      targetPort: 8090
+---
+apiVersion: v1
+kind: Secret
+metadata:
+  name: mysql-loans-secret
+  labels:
+    app: mysql-loans
+type: Opaque
+data:
+  username: cm9vdA==          # base64 for "root"
+  password: cm9vdA==          # base64 for "root"
+---
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: mysql-loans-pvc
+  labels:
+    app: mysql-loans
+spec:
+  accessModes:
+    - ReadWriteOnce
+  resources:
+    requests:
+      storage: 1Gi
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: mysql-loans
+  labels:
+    app: mysql-loans
+spec:
+  selector:
+    matchLabels:
+      app: mysql-loans
+  template:
+    metadata:
+      labels:
+        app: mysql-loans
+    spec:
+      containers:
+        - name: mysql
+          image: mysql:8
+          ports:
+            - containerPort: 3306
+          env:
+            - name: MYSQL_ROOT_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: mysql-loans-secret
+                  key: password
+            - name: MYSQL_DATABASE
+              value: loansdb
+          volumeMounts:
+            - name: mysql-loans-storage
+              mountPath: /var/lib/mysql
+      volumes:
+        - name: mysql-loans-storage
+          persistentVolumeClaim:
+            claimName: mysql-loans-pvc
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: mysql-loans
+  labels:
+    app: mysql-loans
+spec:
+  selector:
+    app: mysql-loans
+  ports:
+    - port: 3306
+      targetPort: 3306
+  clusterIP: None   # Makes it a headless service (optional)

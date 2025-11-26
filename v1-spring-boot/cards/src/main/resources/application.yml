@@ -1,0 +1,38 @@
+server:
+  port: 9000
+spring:
+  config:
+    import:
+      - "application_qa.yml"
+      - "application_prod.yml"
+  profiles:
+    active: qa
+  application:
+    name: cards
+  datasource:
+    url: jdbc:h2:mem:testdb
+    driverClassName: org.h2.Driver
+    username: h2
+    password: ''
+  jpa:
+    database-platform: org.hibernate.dialect.H2Dialect
+    hibernate:
+      ddl-auto: update
+    show-sql: true
+#springboot actuator endpoints configuration
+management:
+  endpoints:
+    web:
+      exposure:
+        include: "*"
+
+build:
+  version: 1.0.0
+cards:
+  message: Welcome to EazyBank Cards Microservice
+  contactDetails:
+    name: Ashok Kumar
+    email: ashok@bank.com
+  onCallSupport:
+    - (1)-987-654-3210
+    - (1)-987-654-3211

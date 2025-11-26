@@ -1,0 +1,11 @@
+mysql:
+  rootPassword: root  # Used for root user
+  username: accounts_user  # Regular app user
+  password: acc_pass
+  database: accountsdb
+  port: 3306
+
+service:
+  type: ClusterIP
+  port: 3306
+  containerPort: 3306

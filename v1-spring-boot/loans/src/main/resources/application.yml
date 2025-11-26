@@ -1,0 +1,46 @@
+server:
+  port: 8090
+spring:
+  config:
+    import:
+      - "application_qa.yml"
+      - "application_prod.yml"
+  profiles:
+    active: qa
+  application:
+    name: loans
+  h2:
+    console:
+      enabled: true
+  datasource:
+    url: jdbc:h2:mem:testdb
+    driverClassName: org.h2.Driver
+    username: h2
+    password: ''
+  jpa:
+    database-platform: org.hibernate.dialect.H2Dialect
+    hibernate:
+      ddl-auto: update
+    show-sql: true
+logging:
+  level:
+    root: debug
+
+#springboot actuator endpoints configuration
+management:
+  endpoints:
+    web:
+      exposure:
+        include: "*"
+
+build:
+  version: 1.0
+
+loans:
+  message: Welcome to Loans Microservice APIS
+  contactDetails:
+    name: Abraham Lincon - Lead
+    email: abraham.lincon@eazybank.com
+  onCallSupport:
+    - +45 (6)-7880
+    - +45 (6)-7881

@@ -1,0 +1,15 @@
+spring:
+  config:
+    activate:
+      on-profile: qa
+build:
+  version: 1.1.0
+
+accounts:
+  message: Welcome to Accounts Microservice related to QA APIS
+  contactDetails:
+    name: Tharun Kumar - QA Lead
+    email: tharun@eazybank.com
+  onCallSupport:
+    - (444)-456-7880
+    - (444)-456-7881

@@ -1,0 +1,10 @@
+mysql:
+  rootPassword: root  # Used for root user
+  username: loans_user  # Regular app user
+  password: loa_pass
+  database: loansdb
+  port: 3306
+
+service:
+  type: ClusterIP
+  port: 3306

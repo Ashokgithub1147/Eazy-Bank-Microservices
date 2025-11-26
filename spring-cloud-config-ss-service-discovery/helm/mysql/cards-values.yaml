@@ -1,0 +1,10 @@
+mysql:
+  rootPassword: root  # Used for root user
+  username: cards_user  # Regular app user
+  password: car_pass
+  database: cardsdb
+  port: 3306
+
+service:
+  type: ClusterIP
+  port: 3306

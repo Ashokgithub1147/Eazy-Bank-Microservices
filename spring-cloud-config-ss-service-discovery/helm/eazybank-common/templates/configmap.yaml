@@ -1,0 +1,24 @@
+{{- define "common.configmap" -}}
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: {{ .Values.global.configMapName }}
+data:
+  SPRING_PROFILES_ACTIVE: {{ .Values.global.activeProfile }}
+  SPRING_CONFIG_IMPORT: {{ .Values.global.configServerURL }}
+  SPRING.CLOUD.KUBERNETES.DISCOVERY.DISCOVERY-SERVER-URL: {{ .Values.global.discoveryServerURL }}
+  SPRING_SECURITY_OAUTH2_RESOURCESERVER_JWT_JWK-SET-URI: {{ .Values.global.keyCloakURL }}
+  JAVA_TOOL_OPTIONS: {{ .Values.global.openTelemetryJavaAgent }}
+  OTEL_EXPORTER_OTLP_ENDPOINT: {{ .Values.global.otelExporterEndPoint }}
+  OTEL_METRICS_EXPORTER: {{ .Values.global.otelMetricsExporter }}
+  OTEL_LOGS_EXPORTER: {{ .Values.global.otelLogsExporter }}
+  SPRING_CLOUD_STREAM_KAFKA_BINDER_BROKERS: {{ .Values.global.kafkaBrokerURL }}
+
+  ACCOUNTS_DB_URL: {{ .Values.accounts.db.urlKey }}
+  ACCOUNTS_DB_NAME: {{ .Values.accounts.db.name }}
+  CARDS_DB_URL: {{ .Values.cards.db.urlKey }}
+  CARDS_DB_NAME: {{ .Values.cards.db.name }}
+  LOANS_DB_URL: {{ .Values.loans.db.urlKey }}
+  LOANS_DB_NAME: {{ .Values.loans.db.name }}
+
+{{- end -}}
